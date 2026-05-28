@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDC Clearance Infographic Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Kanit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2canvas for capturing 16:9 image -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+        /* Style for editable elements to hint the user */
+        [contenteditable="true"]:hover {
+            outline: 2px dashed #38bdf8;
+            background-color: rgba(56, 189, 248, 0.05);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        [contenteditable="true"]:focus {
+            outline: 2px solid #0EA5E9;
+            background-color: rgba(56, 189, 248, 0.1);
+            border-radius: 4px;
+        }
+        /* Custom scrollbar for preview grid if needed */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.3);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.3);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start p-4 md:p-8">
+
+    <!-- Top Navigation & Controls (Won't be captured in image) -->
+    <div class="w-full max-w-[1280px] bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-xl">
+        <div>
+            <h1 class="text-xl font-bold text-sky-400 flex items-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> 
+                DDC Clearance Infographic Generator
+            </h1>
+            <p class="text-xs text-slate-400 mt-1">
+                <i class="fa-solid fa-circle-info"></i> คุณสามารถ <span class="text-sky-300 font-semibold">ดับเบิ้ลคลิกเพื่อแก้ไขข้อความ</span> ต่างๆ บนบอร์ดได้โดยตรงก่อนกดดาวน์โหลดรูปภาพ
+            </p>
+        </div>
+        <div class="flex items-center gap-3">
+            <button onclick="downloadInfographic()" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold px-6 py-2.5 rounded-xl shadow-lg transition-all duration-200 transform hover:scale-105 flex items-center gap-2">
+                <i class="fa-solid fa-circle-down text-lg"></i>
+                ดาวน์โหลดภาพ 16:9 (PNG)
+            </button>
+        </div>
+    </div>
+
+    <!-- The Infographic Container (16:9 Aspect Ratio) -->
+    <!-- Scaled dynamically for responsiveness, but output is exact 1280x720 pixels -->
+    <div class="relative shadow-2xl overflow-hidden rounded-2xl border-4 border-slate-800" style="width: 1280px; min-width: 1280px; height: 720px; min-height: 720px;" id="infographic-canvas">
+        
+        <!-- Modern Background Graphic -->
+        <div class="absolute inset-0 bg-gradient-to-br from-[#0c1a30] via-[#082f49] to-[#021526] z-0"></div>
+        <div class="absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl -mr-20 -mt-20"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl -ml-20 -mb-20"></div>
+        
+        <!-- Grid/Lines overlay for high-tech dashboard look -->
+        <div class="absolute inset-0 bg-[radial-gradient(#ffffff08_1px,transparent_1px)] [background-size:16px_16px] z-0"></div>
+
+        <!-- Main Content Area -->
+        <div class="relative z-10 w-full h-full p-8 flex flex-col justify-between">
+            
+            <!-- Header Section -->
+            <div class="flex justify-between items-start border-b border-slate-700/50 pb-4">
+                <div class="flex items-center gap-4">
+                    <!-- Icon badge -->
+                    <div class="w-14 h-14 bg-gradient-to-tr from-sky-500 to-teal-400 rounded-2xl flex items-center justify-center shadow-lg shadow-sky-500/20">
+                        <i class="fa-solid fa-award text-white text-3xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="bg-teal-500/20 text-teal-300 text-xs px-2.5 py-0.5 rounded-full font-semibold uppercase tracking-wider border border-teal-500/30">DDC Clearance</span>
+                            <span class="bg-sky-500/20 text-sky-300 text-xs px-2.5 py-0.5 rounded-full font-semibold border border-sky-500/30">ผ่านการรับรองแล้ว</span>
+                        </div>
+                        <h2 class="text-2xl font-black text-white tracking-wide mt-1" contenteditable="true" id="main-title">
+                            ผลการดำเนินงานขออนุมัติเผยแพร่ผลงานวิชาการ (DDC Clearance)
+                        </h2>
+                        <p class="text-sm text-slate-300 flex items-center gap-2 mt-0.5" contenteditable="true" id="sub-title">
+                            <i class="fa-solid fa-graduation-cap text-sky-400"></i> งานประชุมวิชาการกระทรวงสาธารณสุข ประจำปี ๒๕๖๙
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Event Meta Info -->
+                <div class="text-right bg-slate-900/60 backdrop-blur-sm border border-slate-700/40 p-2.5 rounded-xl min-w-[280px]">
+                    <p class="text-xs text-slate-400 flex items-center justify-end gap-1.5">
+                        <i class="fa-solid fa-calendar text-teal-400"></i> 
+                        <span contenteditable="true">วันที่ ๒ - ๔ กันยายน ๒๕๖๙</span>
+                    </p>
+                    <p class="text-xs text-slate-400 flex items-center justify-end gap-1.5 mt-1">
+                        <i class="fa-solid fa-location-dot text-rose-400"></i> 
+                        <span contenteditable="true">ศูนย์ประชุมและแสดงสินค้านานาชาติไคซ์ (KICE)</span>
+                    </p>
+                    <p class="text-[10px] text-sky-400/80 font-mono mt-1.5 pt-1 border-t border-slate-800" contenteditable="true">
+                        ข้อมูล ณ วันที่ ๒๘ พฤษภาคม ๒๕๖๙
+                    </p>
+                </div>
+            </div>
+
+            <!-- Dashboard Stats & Breakdown Grid -->
+            <div class="grid grid-cols-12 gap-5 my-4 flex-grow overflow-hidden">
+                
+                <!-- Left Column: Metrics & Visual Charts -->
+                <div class="col-span-4 flex flex-col gap-4 justify-between h-full">
+                    
+                    <!-- KPI Totals Card -->
+                    <div class="bg-slate-900/40 backdrop-blur-md border border-slate-700/30 rounded-2xl p-4 flex-grow flex flex-col justify-around">
+                        <p class="text-slate-400 text-sm font-semibold text-center border-b border-slate-800 pb-2">จำนวนผลงานวิชาการที่ได้รับการอนุมัติ</p>
+                        
+                        <div class="flex justify-around items-center my-2">
+                            <div class="text-center">
+                                <span class="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-teal-300" contenteditable="true">11</span>
+                                <p class="text-xs text-slate-400 mt-1">ผลงานทั้งหมด</p>
+                            </div>
+                            <div class="h-10 w-px bg-slate-800"></div>
+                            <div class="text-center">
+                                <span class="text-3xl font-bold text-amber-400" contenteditable="true">4</span>
+                                <p class="text-xs text-slate-400 mt-1">Oral Presentation</p>
+                            </div>
+                            <div class="h-10 w-px bg-slate-800"></div>
+                            <div class="text-center">
+                                <span class="text-3xl font-bold text-teal-400" contenteditable="true">7</span>
+                                <p class="text-xs text-slate-400 mt-1">Poster Presentation</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Department Breakdown Card (Visual representation using progress bars) -->
+                    <div class="bg-slate-900/40 backdrop-blur-md border border-slate-700/30 rounded-2xl p-4 flex-grow flex flex-col justify-between">
+                        <h3 class="text-xs font-bold text-sky-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-chart-simple"></i> สัดส่วนผลงานตามกลุ่มงาน / ศูนย์
+                        </h3>
+                        
+                        <div class="space-y-2 text-xs">
+                            <!-- Dep 1 -->
+                            <div>
+                                <div class="flex justify-between text-[11px] text-slate-300 mb-0.5">
+                                    <span contenteditable="true">กลุ่มโรคจากการประกอบอาชีพฯ</span>
+                                    <span class="font-bold text-sky-400" contenteditable="true">4 เรื่อง (36.4%)</span>
+                                </div>
+                                <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-sky-500 to-sky-400 h-full rounded-full" style="width: 36.4%"></div>
+                                </div>
+                            </div>
+                            <!-- Dep 2 -->
+                            <div>
+                                <div class="flex justify-between text-[11px] text-slate-300 mb-0.5">
+                                    <span contenteditable="true">กลุ่มพัฒนานวัตกรรมและวิจัย</span>
+                                    <span class="font-bold text-teal-400" contenteditable="true">2 เรื่อง (18.2%)</span>
+                                </div>
+                                <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-teal-500 to-teal-400 h-full rounded-full" style="width: 18.2%"></div>
+                                </div>
+                            </div>
+                            <!-- Dep 3 -->
+                            <div>
+                                <div class="flex justify-between text-[11px] text-slate-300 mb-0.5">
+                                    <span contenteditable="true">ศูนย์บริการเวชศาสตร์ป้องกัน</span>
+                                    <span class="font-bold text-emerald-400" contenteditable="true">2 เรื่อง (18.2%)</span>
+                                </div>
+                                <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-emerald-500 to-emerald-400 h-full rounded-full" style="width: 18.2%"></div>
+                                </div>
+                            </div>
+                            <!-- Dep 4 -->
+                            <div>
+                                <div class="flex justify-between text-[11px] text-slate-300 mb-0.5">
+                                    <span contenteditable="true">กลุ่มโรคไม่ติดต่อ (NCDs)</span>
+                                    <span class="font-bold text-indigo-400" contenteditable="true">2 เรื่อง (18.2%)</span>
+                                </div>
+                                <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-indigo-500 to-indigo-400 h-full rounded-full" style="width: 18.2%"></div>
+                                </div>
+                            </div>
+                            <!-- Dep 5 -->
+                            <div>
+                                <div class="flex justify-between text-[11px] text-slate-300 mb-0.5">
+                                    <span contenteditable="true">กลุ่มโรคติดต่อ</span>
+                                    <span class="font-bold text-amber-400" contenteditable="true">1 เรื่อง (9.1%)</span>
+                                </div>
+                                <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-amber-500 to-amber-400 h-full rounded-full" style="width: 9.1%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Column: Interactive Works Grid/List (Fits exactly inside the 16:9 view) -->
+                <div class="col-span-8 flex flex-col h-full bg-slate-900/50 backdrop-blur-md border border-slate-700/30 rounded-2xl overflow-hidden p-3 justify-between">
+                    
+                    <div class="flex justify-between items-center mb-2 px-1">
+                        <h3 class="text-xs font-bold text-teal-300 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-list-check"></i> รายชื่อผลงานวิชาการที่ได้รับการอนุมัติเผยแพร่
+                        </h3>
+                        <span class="text-[10px] text-slate-400 italic">แก้ไขข้อมูลรายชื่อโดยคลิกที่ข้อความด้านล่างได้โดยตรง</span>
+                    </div>
+
+                    <!-- Compact Data Grid (11 rows squeezed perfectly for 16:9 presentation layout) -->
+                    <div class="overflow-y-auto pr-1 flex-grow custom-scrollbar space-y-1.5 text-[11px]">
+                        
+                        <!-- Row 1 -->
+                        <div class="flex items-center gap-2 p-1.5 rounded-lg bg-slate-800/40 hover:bg-slate-800/70 border border-slate-700/20 transition-all">
+                            <span class="w-5 text-center font-bold text-sky-400">๑</span>
+                            <div class="flex-grow min-w-0">
+                                <p class="font-medium text-slate-200 truncate" contenteditable="true" title="ดับเบิ้ลคลิกแก้ไขชื่อเรื่อง">รูปแบบการจัดการการระบาดของโรคติดเชื้อ Streptococcus suis โดยใช้แนวคิดสุขภาพหนึ่งเดียว: กรณีศึกษาอำเภอคลองขลุง จ.กำแพงเพชร</p>
+                                <p class="text-[10px] text-slate-400 truncate"><span class="text-teal-400 font-semibold" contenteditable="true">น.ส.ฐิติภัทร จันเกษม</span> | <span contenteditable="true">กลุ่มพัฒนานวัตกรรมและวิจัย</span></p>
+                            </div>
+                            <span class="text-[9px] px-2 py-0.5 rounded font-bold uppercase bg-teal-500/10 text-teal-400 border border-teal-500/20" contenteditable="true">Poster</span>
+                        </div>
+
+                        <!-- Row 2 -->
+                        <div class="flex items-center gap-2 p-1.5 rounded-lg bg-slate-800/40 hover:bg-slate-800/70 border border-slate-700/20 transition-all">
+                            <span class="w-5 text-center font-bold text-sky-400">๒</span>
+                            <div class="flex-grow min-w-0">
+                                <p class="font-medium text-slate-200 truncate" contenteditable="true">ปัจจัยที่ส่งผลต่อความสำเร็จในการหยุดยาของผู้ป่วยเบาหวาน ระยะสงบ เขตสุขภาพที่ ๓</p>
+                                <p class="text-[10px] text-slate-400 truncate"><span class="text-teal-400 font-semibold" contenteditable="true">น.ส.ศิริกร ธงชาย</span> | <span contenteditable="true">กลุ่มโรคไม่ติดต่อ</span></p>
+                            </div>
+                            <span class="text-[9px] px-2 py-0.5 rounded font-bold uppercase bg-teal-500/10 text-teal-400 border border-teal-500/20" contenteditable="true">Poster</span>
+                        </div>
+
+                        <!-- Row 3 -->
+                        <div class="flex items-center gap-2 p-1.5 rounded-lg bg-slate-800/40 hover:bg-slate-800/70 border border-slate-700/20 transition-all">
+                            <span class="w-5 text-center font-bold text-sky-400">๓</span>
+                            <div class="flex-grow min-w-0">
+                                <p class="font-medium text-slate-200 truncate" contenteditable="true">การวิเคราะห์เชิงเปรียบเทียบรูปแบบ NCD Clinic Plus ของโรงพยาบาลขนาดเล็ก เขตสุขภาพที่ ๓</p>
+                                <p class="text-[10px] text-slate-400 truncate"><span class="text-teal-400 font-semibold" contenteditable="true">น.ส.กาญจนา เอี่ยมอักษร</span> | <span contenteditable="true">กลุ่มโรคไม่ติดต่อ</span></p>
+                            </div>
+                            <span class="text-[9px] px-2 py-0.5 rounded font-bold uppercase bg-teal-500/10 text-teal-400 border border-teal-500/20" contenteditable="true">Poster</span>
+                        </div>
+
+                        <!-- Row 4 -->
+                        <div class="flex items-center gap-2 p-1.5 rounded-lg bg-slate-800/40 hover:bg-slate-800/70 border border-slate-700/20 transition-all">
+                            <span class="w-5 text-center font-bold text-sky-400">๔</span>
+                            <div class="flex-grow min-w-0">
+                                <p class="font-medium text-slate-200 truncate" contenteditable="true">การประเมินการจัดบริการสุขภาพผู้เดินทางตามแนวทางกรมควบคุมโรค แบบบูรณาการในคลินิกอาชีวเวชกรรม</p>
+                                <p class="text-[10px] text-slate-400 truncate"><span class="text-teal-400 font-semibold" contenteditable="true">นายภานุวัฒน์ เสงี่ยมจิตต์เกษม</span> | <span contenteditable="true">ศูนย์บริการเวชศาสตร์ป้องกัน</span></p>
+                            </div>
+                            <span class="text-[9px] px-2 py-0.5 rounded font-bold uppercase bg-teal-500/10 text-teal-400 border border-teal-500/20" contenteditable="true">Poster</span>
+                        </div>
+
+                        <!-- Row 5 -->
+                        <div class="flex items-center gap-2 p-1.5 rounded-lg bg-slate-800/40 hover:bg-slate-800/70 border border-slate-700/20 transition-all">
+                            <span class="w-5 text-center font-bold text-sky-400">๕</span>
+                            <div class="flex-grow min-w-0">
+                                <p class="font-medium text-slate-200 truncate" contenteditable="true">ความสัมพันธ์ระหว่างลักษณะงานกับความเสี่ยงทางการยศาสตร์ จากการประเมินด้วยเครื่องมือ ROSA ของบุคลากร สปคม.๓</p>
+                                <p class="text-[10px] text-slate-400 truncate"><span class="text-teal-400 font-semibold" contenteditable="true">น.ส.ภัศราภรณ์ ฤกษ์สุขสมบัติ</span> | <span contenteditable="true">กลุ่มโรคจากการประกอบอาชีพและสิ่งแวดล้อม</span></p>
+                            </div>
+                            <span class="text-[9px] px-2 py-0.5 rounded font-bold uppercase bg-teal-500/10 text-teal-400 border border-teal-500/20" contenteditable="true">Poster</span>
+                        </div>
+
+                        <!-- Row 6 -->
+                        <div class="flex items-center gap-2 p-1.5 rounded-lg bg-slate-800/40 hover:bg-slate-800/70 border border-slate-700/20 transition-all">
+                            <span class="w-5 text-center font-bold text-sky-400">๖</span>
+                            <div class="flex-grow min-w-0">
+                                <p class="font-medium text-slate-200 truncate" contenteditable="true">การประเมินความเสี่ยงอาชีวอนามัยจากการสัมผัสสารเคมีกลุ่มโลหะหนัก: กรณีศึกษาผู้ผลิตชิ้นส่วนอิเล็กทรอนิกส์ขนาดเล็ก จ.ชัยนาท</p>
+                                <p class="text-[10px] text-slate-400 truncate"><span class="text-teal-400 font-semibold" contenteditable="true">น.ส.ภัศราภรณ์ ฤกษ์สุขสมบัติ</span> | <span contenteditable="true">กลุ่มโรคจากการประกอบอาชีพและสิ่งแวดล้อม</span></p>
+                            </div>
+                            <span class="text-[9px] px-2 py-0.5 rounded font-bold uppercase bg-teal-500/10 text-teal-400 border border-teal-500/20" contenteditable="true">Poster</span>
+                        </div>
+
+                        <!-- Row 7 -->
+                        <div class="flex items-center gap-2 p-1.5 rounded-lg bg-slate-800/40 hover:bg-slate-800/70 border border-slate-700/20 transition-all">
+                            <span class="w-5 text-center font-bold text-sky-400">๗</span>
+                            <div class="flex-grow min-w-0">
+                                <p class="font-medium text-slate-200 truncate" contenteditable="true">การศึกษาปัจจัยสภาพแวดล้อมและระดับความเสี่ยงการรับสัมผัสตะกั่วของเด็กแรกเกิดถึง ๕ ปี เขตสุขภาพที่ ๓</p>
+                                <p class="text-[10px] text-slate-400 truncate"><span class="text-teal-400 font-semibold" contenteditable="true">น.ส.อรัญตา สมานกุล</span> | <span contenteditable="true">กลุ่มโรคจากการประกอบอาชีพและสิ่งแวดล้อม</span></p>
+                            </div>
+                            <span class="text-[9px] px-2 py-0.5 rounded font-bold uppercase bg-teal-500/10 text-teal-400 border border-teal-500/20" contenteditable="true">Poster</span>
+                        </div>
+
+                        <!-- Row 8 -->
+                        <div class="flex items-center gap-2 p-1.5 rounded-lg bg-emerald-950/30 hover:bg-emerald-950/50 border border-emerald-500/20 transition-all">
+                            <span class="w-5 text-center font-bold text-amber-400">๘</span>
+                            <div class="flex-grow min-w-0">
+                                <p class="font-medium text-slate-200 truncate" contenteditable="true">ปัจจัยพยากรณ์พฤติกรรมการป้องกันโรคไข้หูดับของประชาชน เขตสุขภาพที่ ๓</p>
+                                <p class="text-[10px] text-slate-400 truncate"><span class="text-amber-400 font-semibold" contenteditable="true">นายพันศักดิ์ พาโทน</span> | <span contenteditable="true">กลุ่มโรคติดต่อ</span></p>
+                            </div>
+                            <span class="text-[9px] px-2 py-0.5 rounded font-bold uppercase bg-amber-500/15 text-amber-400 border border-amber-500/20" contenteditable="true">Oral</span>
+                        </div>
+
+                        <!-- Row 9 -->
+                        <div class="flex items-center gap-2 p-1.5 rounded-lg bg-emerald-950/30 hover:bg-emerald-950/50 border border-emerald-500/20 transition-all">
+                            <span class="w-5 text-center font-bold text-amber-400">๙</span>
+                            <div class="flex-grow min-w-0">
+                                <p class="font-medium text-slate-200 truncate" contenteditable="true">นวัตกรรมโมเดลสามมิติการเรียนรู้การป้องกันโรคไข้เลือดออกในโรงเรียนอำเภอเมืองชัยนาท จังหวัดชัยนาท</p>
+                                <p class="text-[10px] text-slate-400 truncate"><span class="text-amber-400 font-semibold" contenteditable="true">นายสุพัฒน์ คงฟัก</span> | <span contenteditable="true">กลุ่มพัฒนานวัตกรรมและวิจัย</span></p>
+                            </div>
+                            <span class="text-[9px] px-2 py-0.5 rounded font-bold uppercase bg-amber-500/15 text-amber-400 border border-amber-500/20" contenteditable="true">Oral</span>
+                        </div>
+
+                        <!-- Row 10 -->
+                        <div class="flex items-center gap-2 p-1.5 rounded-lg bg-emerald-950/30 hover:bg-emerald-950/50 border border-emerald-500/20 transition-all">
+                            <span class="w-5 text-center font-bold text-amber-400">๑๐</span>
+                            <div class="flex-grow min-w-0">
+                                <p class="font-medium text-slate-200 truncate" contenteditable="true">การพัฒนารูปแบบการดำเนินงานเชิงนวัตกรรมเพื่อการป้องกันและควบคุมการติดเชื้อในโรงพยาบาล สู่การปฏิบัติ</p>
+                                <p class="text-[10px] text-slate-400 truncate"><span class="text-amber-400 font-semibold" contenteditable="true">น.ส.นันท์นภัส ปทุมมาศ</span> | <span contenteditable="true">กลุ่มโรคจากการประกอบอาชีพและสิ่งแวดล้อม</span></p>
+                            </div>
+                            <span class="text-[9px] px-2 py-0.5 rounded font-bold uppercase bg-amber-500/15 text-amber-400 border border-amber-500/20" contenteditable="true">Oral</span>
+                        </div>
+
+                        <!-- Row 11 -->
+                        <div class="flex items-center gap-2 p-1.5 rounded-lg bg-emerald-950/30 hover:bg-emerald-950/50 border border-emerald-500/20 transition-all">
+                            <span class="w-5 text-center font-bold text-amber-400">๑๑</span>
+                            <div class="flex-grow min-w-0">
+                                <p class="font-medium text-slate-200 truncate" contenteditable="true">การสอบสวนการระบาดของโรคเรื้อนในหมู่บ้าน ตำบลหนองแม่แตง อำเภอไทรงาม จังหวัดกำแพงเพชร</p>
+                                <p class="text-[10px] text-slate-400 truncate"><span class="text-amber-400 font-semibold" contenteditable="true">นางจุฬาลักษณ์ ฐิตินันทิวัฒน์</span> | <span contenteditable="true">ศูนย์บริการเวชศาสตร์ป้องกัน</span></p>
+                            </div>
+                            <span class="text-[9px] px-2 py-0.5 rounded font-bold uppercase bg-amber-500/15 text-amber-400 border border-amber-500/20" contenteditable="true">Oral</span>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer Graphic / Branding -->
+            <div class="flex justify-between items-center text-[10px] text-slate-500 border-t border-slate-800/60 pt-3">
+                <p class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-building-shield text-teal-500"></i>
+                    <span contenteditable="true">กรมควบคุมโรค (Department of Disease Control)</span>
+                </p>
+                <div class="flex items-center gap-3">
+                    <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700">Excellent Research Support</span>
+                    <span class="text-slate-500">Power by AI Generated Visual</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Instructions For Use -->
+    <div class="w-full max-w-[1280px] bg-slate-900/60 border border-slate-800 rounded-2xl p-6 mt-6 shadow-md text-slate-300">
+        <h3 class="font-semibold text-lg text-white mb-3 flex items-center gap-2">
+            <i class="fa-regular fa-lightbulb text-amber-400"></i> 
+            คำแนะนำในการใช้งาน:
+        </h3>
+        <ul class="list-disc list-inside space-y-2 text-sm text-slate-400">
+            <li>สามารถคลิกที่ข้อความใดก็ได้บนแดชบอร์ด เช่น ชื่อผลงาน, ชื่อผู้วิจัย, วันที่, หรือหัวข้อวิจัย เพื่อทำการแก้ไข/อัปเดตข้อมูลได้แบบ Real-time</li>
+            <li>กดปุ่ม <span class="text-emerald-400 font-semibold">"ดาวน์โหลดภาพ 16:9 (PNG)"</span> ด้านบน ระบบจะจับภาพแดชบอร์ดทั้งหมด แปลงเป็นไฟล์ภาพ .png คุณภาพสูงสัดส่วน 16:9 ให้ทันที</li>
+            <li>ภาพที่ดาวน์โหลดจะไม่มีปุ่มควบคุมหรือพื้นหลังภายนอกติดไป จะได้เฉพาะตัวแผ่นอินโฟกราฟิกเต็มๆ ปังๆ ไปใช้งานได้เลยค่ะ</li>
+        </ul>
+    </div>
+
+    <script>
+        // Set all list text as editable
+        document.querySelectorAll('[contenteditable="true"]').forEach(elem => {
+            elem.addEventListener('focus', function() {
+                // optional highlight
+            });
+        });
+
+        // Capture functionality
+        function downloadInfographic() {
+            const element = document.getElementById('infographic-canvas');
+            
+            // Temporary styles to ensure clean render without scrolling bar artifacts
+            const originalBorder = element.style.border;
+            element.style.borderRadius = "0px";
+            element.style.border = "none";
+
+            html2canvas(element, {
+                useCORS: true,
+                scale: 2, // Scale up for high-res output
+                logging: false,
+                backgroundColor: null,
+                width: 1280,
+                height: 720
+            }).then(canvas => {
+                // Restore original styles
+                element.style.borderRadius = "1rem";
+                element.style.border = originalBorder;
+
+                // Download link trigger
+                const link = document.createElement('a');
+                link.download = 'DDC_Clearance_Infographic_2569.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }).catch(err => {
+                console.error('Error rendering image:', err);
+                alert('เกิดข้อผิดพลาดในการสร้างไฟล์ภาพ กรุณาลองใหม่อีกครั้ง');
+            });
+        }
+    </script>
+</body>
+</html>
